@@ -1,45 +1,87 @@
-# maitri-mini
+# ISRO-Maitri (Maitri-Mini): Real-Time Multimodal Emotion Detection
 
-A simple, offline, real-time multimodal emotion detection prototype.
+A simple, offline, real-time multimodal emotion detection prototype utilizing both visual (facial) and audio (voice) cues.
 
-## How It Works
+**Context:** Built as a lightweight prototype for experimenting with multimodal affect detection in a constrained, offline environment.
 
-This project uses your webcam and microphone to detect emotions and provide a spoken response.
+## System Architecture & ML Pipeline
 
-- **Face Emotion**: Uses OpenCV and MediaPipe to analyze facial landmarks (mouth, eyes) in real-time.
-- **Voice Emotion**: Records short audio clips and uses `librosa` to analyze MFCCs and energy.
-- **Fusion**: A simple rule prioritizes facial emotion over voice emotion.
-- **Response**: A text-to-speech engine provides a response based on the detected emotion.
+This project combines two independent machine-learning pipelines and then fuses their outputs into a single emotion state that drives the response layer.
 
-## Quick Run
+### Computer Vision Pipeline (Face)
 
-There are two ways to run the application.
+- Uses OpenCV for real-time webcam frame capture.
+- Uses MediaPipe to extract facial landmarks, including eye and mouth geometry.
+- Applies lightweight heuristic rules over landmark distances and ratios to infer a facial emotion state.
 
-### Option 1: Command-Line Only (Recommended)
+### Audio Processing Pipeline (Voice)
 
-This runs the core backend process. You will see a webcam window with emotion labels overlaid.
+- Captures short microphone audio chunks in real time.
+- Uses librosa to extract MFCCs and energy-based features from the audio stream.
+- Applies a simple acoustic heuristic to estimate the voice emotion state.
+
+### Multimodal Fusion Engine
+
+- Combines face and voice outputs with a deterministic rule-based fusion layer.
+- Gives more weight to facial cues when both modalities are available.
+- Produces the final emotion label that is passed to the response engine.
+
+### Response Layer
+
+- Uses text-to-speech to speak a short contextual response.
+- Stores status updates in local JSON files for the backend and frontend to read.
+
+## Quick Start
+
+There are two ways to run the application: the headless backend or the web UI.
+
+### Prerequisites
 
 ```bash
-# 1. Install dependencies
 pip install -r requirements.txt
+```
 
-# 2. Run the main script
+### Option 1: Run the Backend Directly
+
+This runs the core emotion-detection pipeline with webcam and microphone input.
+
+```bash
 python backend/main.py
 ```
 
-### Option 2: Using the Streamlit Frontend
+### Option 2: Run the Web UI
 
-This provides a simple web interface to view the detected emotions.
+This starts the frontend interface for monitoring backend status.
 
 ```bash
-# 1. Install dependencies
-pip install -r requirements.txt
-
-# 2. Run the Streamlit app
 streamlit run frontend/app.py
 ```
 
-Once the web page loads, click the **"Run Backend Process"** button to start the emotion detection. The webcam window will open as a separate process, and the web UI will update with the latest status.
+Once the page loads, click **Run Backend Process** to start detection. The webcam window opens separately, and the UI updates with the latest status.
 
----
-*Press 'q' in the webcam window to quit the backend process at any time.*
+## Project Structure
+
+```text
+maitri-mini/
+├── backend/
+│   ├── main.py
+│   ├── face_emotion.py
+│   ├── voice_emotion.py
+│   ├── fusion.py
+│   ├── physical_wellbeing.py
+│   └── response_tts.py
+├── frontend/
+│   ├── app.py
+│   ├── index.html
+│   ├── script.js
+│   └── style.css
+├── models/
+├── requirements.txt
+└── README.md
+```
+
+## Notes
+
+- Press `q` in the webcam window to stop the backend process.
+- The project is designed to work offline once dependencies are installed.
+- Temporary recording files and Python cache files are ignored by Git.
